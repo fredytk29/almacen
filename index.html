@@ -2,25 +2,51 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111d46">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#112f3a">
   <meta name="description" content="Acceso al sistema FC Almacén de materiales eléctricos.">
   <title>FC Almacén · Mantenimiento eléctrico</title>
   <link rel="icon" type="image/png" href="./beijing.png">
   <link rel="apple-touch-icon" href="./beijing.png">
   <style>
     *,*::before,*::after{box-sizing:border-box}
-    html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#111d46}
-    body{min-height:100vh;min-height:100dvh}
-    iframe{position:fixed;inset:0;display:block;width:100%;height:100vh;height:100dvh;border:0;background:#111d46}
+    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#112f3a}
+    /* El marco sigue el viewport realmente visible de Android, incluidos los
+       cambios al abrir/cerrar teclado y controles nativos dentro de Apps Script. */
+    iframe{position:fixed;top:var(--visible-top,0px);left:var(--visible-left,0px);display:block;width:var(--visible-width,100%);height:var(--visible-height,100vh);height:var(--visible-height,100dvh);border:0;background:#112f3a}
   </style>
 </head>
 <body>
-  <iframe
+  <iframe id="app-frame"
     src="https://script.google.com/a/macros/fcapex7.com/s/AKfycbxg2Y8QdKBPbrOjbZxQRKi6XxZo-8AkA4VS6Fy0R6LGahwaA3vdx_F5aLGsyJ8cfDpH/exec"
     title="FC Almacén · Mantenimiento eléctrico"
     allow="camera; fullscreen"
     allowfullscreen>
   </iframe>
+  <script>
+    (()=>{
+      const root=document.documentElement;
+      let scheduled=false;
+      function syncVisibleViewport(){
+        if(scheduled)return;
+        scheduled=true;
+        requestAnimationFrame(()=>{
+          scheduled=false;
+          const v=window.visualViewport;
+          root.style.setProperty('--visible-top',Math.max(0,Math.round(v?.offsetTop||0))+'px');
+          root.style.setProperty('--visible-left',Math.max(0,Math.round(v?.offsetLeft||0))+'px');
+          root.style.setProperty('--visible-width',Math.max(1,Math.round(v?.width||document.documentElement.clientWidth))+'px');
+          root.style.setProperty('--visible-height',Math.max(1,Math.round(v?.height||window.innerHeight))+'px');
+        });
+      }
+      syncVisibleViewport();
+      window.addEventListener('resize',syncVisibleViewport,{passive:true});
+      window.addEventListener('scroll',syncVisibleViewport,{passive:true});
+      if(window.visualViewport){
+        window.visualViewport.addEventListener('resize',syncVisibleViewport,{passive:true});
+        window.visualViewport.addEventListener('scroll',syncVisibleViewport,{passive:true});
+      }
+    })();
+  </script>
 </body>
 </html>
